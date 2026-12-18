@@ -35,6 +35,8 @@
   .gift p { font-size: 14px; color: #4a5a54; line-height: 1.5; margin-bottom: 12px; }
   .store { font-size: 13px; font-weight: 700; color: #1a2e28; border-top: 1px dashed #e0d6c8; padding-top: 10px; }
   .store span { font-weight: 400; color: #6b7d76; }
+  .store a { color: #1a6b50; text-decoration: underline; text-underline-offset: 2px; }
+  .budget-note { color: #9a4b00 !important; background: #fff1d6; padding: 8px 10px; border-radius: 8px; font-weight: 700; }
   .why { font-size: 13px; background: #fff3e0; border-radius: 10px; padding: 10px 12px; margin-top: 10px; line-height: 1.4; }
   .empty { text-align: center; padding: 40px 20px; color: #6b7d76; }
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
@@ -75,7 +77,7 @@
           </select>
         </div>
         <div class="field">
-          <label>Budget (max)</label>
+          <label id="budgetLabel" for="budget">Budget (max: $50)</label>
           <select id="budget">
             <option value="30">$30 or less</option>
             <option value="50" selected>$50</option>
@@ -163,6 +165,29 @@ const GIFTS = [
   {name:"Puzzle: Montréal Skyline (1000pc)", price:28, vibe:"cozy", interest:"books", who:["mom","friend","sibling","kid"], store:"Indigo", area:"Downtown", emoji:"🧩", desc:"1000-piece puzzle of the Montréal skyline at night.", why:"Cozy winter activity. Great for families."},
 ];
 
+// Official store or retailer sites where available; otherwise link to a Maps listing.
+function storeHref(store, area) {
+  const key = store.toLowerCase();
+  const sites = [
+    [/jean.?talon|marché jean/i, 'https://www.marchespublics-mtl.com/marches/jean-talon/'],
+    [/atwater market|marché atwater/i, 'https://www.marchespublics-mtl.com/marches/atwater/'],
+    [/drawn & quarterly/i, 'https://drawnandquarterly.com/'],
+    [/bota bota/i, 'https://botabota.ca/'],
+    [/café myriade/i, 'https://cafemyriade.com/'],
+    [/la banquise/i, 'https://labanquise.com/'],
+    [/david.s tea/i, 'https://www.davidstea.com/ca_en/'],
+    [/decathlon/i, 'https://www.decathlon.ca/'],
+    [/best buy/i, 'https://www.bestbuy.ca/'],
+    [/pharmaprix/i, 'https://www.pharmaprix.ca/'],
+    [/indigo/i, 'https://www.indigo.ca/'],
+    [/simons/i, 'https://www.simons.ca/'],
+    [/toys.?r.?us/i, 'https://www.toysrus.ca/'],
+    [/julie s. chocolatier/i, 'https://julieschocolatier.com/'],
+  ];
+  const match = sites.find(([pattern]) => pattern.test(key));
+  return match ? match[1] : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store + ' ' + area + ' Montréal')}`;
+}
+
 function pickGifts(who, budget, vibe, interest) {
   let pool = GIFTS.filter(g => g.price <= budget);
   if (pool.length < 3) pool = GIFTS.slice();
@@ -188,6 +213,12 @@ function pickGifts(who, budget, vibe, interest) {
   return picks;
 }
 
+const budgetSelect = document.getElementById('budget');
+const budgetLabel = document.getElementById('budgetLabel');
+function syncBudgetLabel() { budgetLabel.textContent = `Budget (max: $${budgetSelect.value})`; }
+budgetSelect.addEventListener('change', syncBudgetLabel);
+syncBudgetLabel();
+
 document.getElementById('form').addEventListener('submit', function(e) {
   e.preventDefault();
   const btn = document.getElementById('btn');
@@ -206,7 +237,8 @@ document.getElementById('form').addEventListener('submit', function(e) {
         <h3>${g.name}</h3>
         <div class="price">~$${g.price} CAD</div>
         <p>${g.desc}</p>
-        <div class="store">📍 ${g.store} <span>· ${g.area}</span></div>
+        <div class="store">📍 <a href="${storeHref(g.store, g.area)}" target="_blank" rel="noopener noreferrer">${g.store}</a> <span>· ${g.area}</span></div>
+        ${g.price > budget ? `<p class="budget-note">Over your $${budget} budget by $${g.price - budget}. Check the linked store for current prices.</p>` : ''}
         <div class="why">💡 ${g.why}</div>
       </div>
     `).join('');
@@ -217,5 +249,5 @@ document.getElementById('form').addEventListener('submit', function(e) {
   }, 600);
 });
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6bfda02dd66a286',t:'MTc5NzYxNDU2Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6bfda02dd66a286',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
