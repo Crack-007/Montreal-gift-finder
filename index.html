@@ -35,6 +35,8 @@
   .gift p { font-size: 14px; color: #4a5a54; line-height: 1.5; margin-bottom: 12px; }
   .store { font-size: 13px; font-weight: 700; color: #1a2e28; border-top: 1px dashed #e0d6c8; padding-top: 10px; }
   .store span { font-weight: 400; color: #6b7d76; }
+  .store a { color: #1a6b50; text-decoration: underline; text-underline-offset: 2px; }
+  .budget-note { color: #9a4b00 !important; background: #fff1d6; padding: 8px 10px; border-radius: 8px; font-weight: 700; }
   .why { font-size: 13px; background: #fff3e0; border-radius: 10px; padding: 10px 12px; margin-top: 10px; line-height: 1.4; }
   .empty { text-align: center; padding: 40px 20px; color: #6b7d76; }
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
@@ -206,7 +208,8 @@ document.getElementById('form').addEventListener('submit', function(e) {
         <h3>${g.name}</h3>
         <div class="price">~$${g.price} CAD</div>
         <p>${g.desc}</p>
-        <div class="store">📍 ${g.store} <span>· ${g.area}</span></div>
+        <div class="store">📍 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.store + ' ' + g.area + ' Montréal')}" target="_blank" rel="noopener noreferrer">${g.store}</a> <span>· ${g.area}</span></div>
+        ${g.price > budget ? `<p class="budget-note">Over your $${budget} budget by $${g.price - budget}. Check the linked store for current prices.</p>` : ''}
         <div class="why">💡 ${g.why}</div>
       </div>
     `).join('');
