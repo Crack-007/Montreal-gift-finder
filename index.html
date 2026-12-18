@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Montréal Gift Finder — Merry Shipmas 2026</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #0f1f1a; color: #f5f0e8; min-height: 100vh; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { text-align: center; padding: 32px 0 8px; }
+  .badge { display: inline-block; background: #e63946; color: white; font-size: 12px; font-weight: 700; letter-spacing: 1.5px; padding: 6px 14px; border-radius: 20px; text-transform: uppercase; margin-bottom: 16px; }
+  h1 { font-size: 42px; line-height: 1.1; margin-bottom: 12px; }
+  h1 span { color: #f4a261; }
+  .sub { font-size: 17px; color: #c9d6d0; max-width: 600px; margin: 0 auto 8px; line-height: 1.5; }
+  .card { background: #ffffff; color: #1a2e28; border-radius: 20px; padding: 28px; margin: 28px 0; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .card h2 { font-size: 20px; margin-bottom: 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field label { display: block; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #5a6d66; margin-bottom: 8px; }
+  .field select, .field input { width: 100%; padding: 12px 14px; border: 2px solid #e8e2d9; border-radius: 12px; font-size: 16px; background: #fffdf8; color: #1a2e28; outline: none; }
+  .field select:focus, .field input:focus { border-color: #e63946; }
+  .full { grid-column: 1 / -1; }
+  button { width: 100%; padding: 16px; background: #e63946; color: white; border: none; border-radius: 14px; font-size: 17px; font-weight: 800; cursor: pointer; margin-top: 20px; }
+  button:hover { background: #c12735; }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  #results { display: none; }
+  .results-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+  .results-head h2 { margin: 0; }
+  .again { width: auto; padding: 10px 18px; font-size: 14px; margin: 0; background: #1a2e28; }
+  .gift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .gift { border: 2px solid #f0e8dc; border-radius: 16px; padding: 20px; background: #fffdf8; }
+  .gift .emoji { font-size: 36px; margin-bottom: 10px; }
+  .gift h3 { font-size: 17px; margin-bottom: 6px; line-height: 1.3; }
+  .price { display: inline-block; background: #e9f5ec; color: #1a7a3a; font-weight: 800; font-size: 14px; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .gift p { font-size: 14px; color: #4a5a54; line-height: 1.5; margin-bottom: 12px; }
+  .store { font-size: 13px; font-weight: 700; color: #1a2e28; border-top: 1px dashed #e0d6c8; padding-top: 10px; }
+  .store span { font-weight: 400; color: #6b7d76; }
+  .why { font-size: 13px; background: #fff3e0; border-radius: 10px; padding: 10px 12px; margin-top: 10px; line-height: 1.4; }
+  .empty { text-align: center; padding: 40px 20px; color: #6b7d76; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 8px; }
+  .how div { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 18px; text-align: center; }
+  .how strong { display: block; font-size: 22px; margin-bottom: 6px; }
+  .how p { font-size: 13px; color: #c9d6d0; line-height: 1.4; }
+  footer { text-align: center; color: #8aa39a; font-size: 13px; margin-top: 32px; line-height: 1.6; }
+  footer a { color: #f4a261; }
+  @media (max-width: 700px) {
+    h1 { font-size: 32px; }
+    .grid, .gift-grid, .how { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">🎄 Merry Shipmas 2026 · Open Build</div>
+    <h1>Montréal <span>Gift Finder</span></h1>
+    <p class="sub">Find the perfect Christmas gift in 30 seconds. Local shops, real budgets, zero stress. Built for people shopping in Montréal this week.</p>
+  </header>
+
+  <div class="card">
+    <h2>🎁 Who are you shopping for?</h2>
+    <form id="form">
+      <div class="grid">
+        <div class="field">
+          <label>Who</label>
+          <select id="who">
+            <option value="any">Surprise me</option>
+            <option value="mom">Mom / Parent</option>
+            <option value="partner">Partner</option>
+            <option value="friend">Friend</option>
+            <option value="sibling">Sibling</option>
+            <option value="coworker">Coworker</option>
+            <option value="kid">Kid (5-12)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Budget (max)</label>
+          <select id="budget">
+            <option value="30">$30 or less</option>
+            <option value="50" selected>$50</option>
+            <option value="100">$100</option>
+            <option value="200">$200</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Vibe</label>
+          <select id="vibe">
+            <option value="any">Any vibe</option>
+            <option value="cozy">Cozy & warm</option>
+            <option value="funny">Funny & playful</option>
+            <option value="practical">Practical & useful</option>
+            <option value="luxe">A little luxe</option>
+            <option value="experience">Experience</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>They love...</label>
+          <select id="interest">
+            <option value="any">Anything</option>
+            <option value="food">Food & drink</option>
+            <option value="books">Books & art</option>
+            <option value="tech">Tech & gadgets</option>
+            <option value="outdoors">Outdoors & winter</option>
+            <option value="selfcare">Self-care & wellness</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>One detail (optional) — e.g. "loves coffee, hates flowers"</label>
+          <input id="detail" type="text" placeholder="Tell us one thing...">
+        </div>
+      </div>
+      <button type="submit" id="btn">Find my 3 gifts →</button>
+    </form>
+  </div>
+
+  <div class="card" id="results">
+    <div class="results-head">
+      <h2>✨ Your 3 picks</h2>
+      <button class="again" onclick="document.getElementById('results').style.display='none'; window.scrollTo({top:0,behavior:'smooth'})">↺ Try again</button>
+    </div>
+    <div class="gift-grid" id="giftGrid"></div>
+    <p style="text-align:center; font-size:13px; color:#6b7d76; margin-top:16px;">All picks are available in Montréal this week. Prices are approximate CAD.</p>
+  </div>
+
+  <div class="how">
+    <div><strong>30 sec</strong><p>Tell us who + budget. We match you with local picks.</p></div>
+    <div><strong>100% local</strong><p>Every gift is stocked at a Montréal shop or market.</p></div>
+    <div><strong>No signup</strong><p>Open the link, get ideas, go buy. That's it.</p></div>
+  </div>
+
+  <footer>
+    Built in 1 day for <a href="https://merryshipmas.com/" target="_blank">Merry Shipmas 2026</a> by NERDCONF.<br>
+    Ship your app. Find your first users in 7 days. 🎄
+  </footer>
+</div>
+
+<script>
+const GIFTS = [
+  {name:"Hot Chocolate Kit from Jean-Talon Market", price:28, vibe:"cozy", interest:"food", who:["mom","partner","friend","coworker"], store:"Jean-Talon Market", area:"Little Italy", emoji:"☕", desc:"Small-batch chocolate, marshmallows & a cute mug. Tastes like a Montréal winter.", why:"Cozy, local, and under $30. Perfect for anyone who loves a warm drink."},
+  {name:"Olive Oil & Bread Tasting Set", price:42, vibe:"cozy", interest:"food", who:["mom","partner","friend"], store:"Atwater Market", area:"Atwater", emoji:"🫒", desc:"Québec olive oil + fresh sourdough. Simple, delicious, zero wrapping needed.", why:"Foodies love this. Feels luxe but stays in budget."},
+  {name:"Book from Librairie Drawn & Quarterly", price:32, vibe:"cozy", interest:"books", who:["mom","partner","friend","sibling"], store:"Librairie Drawn & Quarterly", area:"Mile End", emoji:"📚", desc:"Hand-picked novel or graphic novel from Montréal's most loved indie bookstore.", why:"Thoughtful and personal. Staff will help you pick the right title."},
+  {name:"Bota Bota Spa Gift Card (1 hour)", price:89, vibe:"experience", interest:"selfcare", who:["mom","partner","friend"], store:"Bota Bota, sur l'eau", area:"Old Port", emoji:"🧖", desc:"Floating spa on the St. Lawrence. Saunas, baths, and river views.", why:"An experience, not stuff. Unforgettable and very Montréal."},
+  {name:"Montréal Socks 3-Pack", price:24, vibe:"funny", interest:"any", who:["friend","sibling","coworker","kid"], store:"La Boutique Montréal", area:"Plateau", emoji:"🧦", desc:"Bagels, poutine, and MTL flags on socks. Silly, warm, wearable.", why:"Funny + practical. Everyone laughs, everyone uses them."},
+  {name:"Maple Syrup Gift Set", price:38, vibe:"luxe", interest:"food", who:["mom","partner","friend"], store:"Marché Jean-Talon", area:"Little Italy", emoji:"🍁", desc:"Three grades of Québec maple syrup in a wooden box. Tastes like Canada.", why:"Local, beautiful, and easy to ship if they're out of town."},
+  {name:"Winter Survival Kit", price:55, vibe:"practical", interest:"outdoors", who:["partner","friend","sibling"], store:"Decathlon / La Cordée", area:"Downtown / Plateau", emoji:"🧣", desc:"Warm toque, insulated gloves, and hand warmers. Ready for -20°C.", why:"Practical gifts win in Montréal winter. They'll thank you in January."},
+  {name:"Coffee Beans from Café Myriade", price:22, vibe:"cozy", interest:"food", who:["mom","partner","friend","coworker"], store:"Café Myriade", area:"Plateau / Mile End", emoji:"☕", desc:"Fresh-roasted local beans in a holiday bag. Smells amazing.", why:"Under $25, universally loved, and supports a local roaster."},
+  {name:"Art Print from a Local Artist", price:45, vibe:"luxe", interest:"books", who:["mom","partner","friend"], store:"Galerie 203 / Etsy Montréal", area:"Online + local pickup", emoji:"🖼️", desc:"Limited-edition Montréal skyline or winter scene print.", why:"Unique, not generic. Great for someone with a nice wall."},
+  {name:"Board Game Night Bundle", price:48, vibe:"funny", interest:"any", who:["friend","sibling","kid","partner"], store:"La Maison du Jeu", area:"Plateau", emoji:"🎲", desc:"A family-friendly game + snacks. Instant holiday night.", why:"Gives them a memory, not just an object. Works for all ages."},
+  {name:"Bluetooth Speaker (JBL Go)", price:49, vibe:"practical", interest:"tech", who:["partner","friend","sibling","kid"], store:"Best Buy / Bureau en Gros", area:"Downtown", emoji:"🔊", desc:"Small, loud, waterproof. Perfect for kitchen, bath, or park.", why:"Tech people actually want this. Under $50, always in stock."},
+  {name:"Spa Day at Home Kit", price:36, vibe:"cozy", interest:"selfcare", who:["mom","partner","friend"], store:"Pharmaprix / Jean Coutu", area:"Everywhere", emoji:"🕯️", desc:"Bath salts, face mask, candle, and herbal tea. Cozy night in.", why:"Self-care without the spa price tag. Feels thoughtful."},
+  {name:"Poutine Kit for Two", price:34, vibe:"funny", interest:"food", who:["friend","sibling","partner","kid"], store:"La Banquise (takeout kit)", area:"Plateau", emoji:"🍟", desc:"Cheese curds, gravy, and fries to make real Montréal poutine at home.", why:"Fun, local, and delicious. Great for a night in."},
+  {name:"Kids' Science Kit", price:39, vibe:"funny", interest:"tech", who:["kid"], store:"Indigo / Toys\"R\"Us", area:"Downtown", emoji:"🧪", desc:"Volcano + slime + rocket experiments. Hours of play.", why:"Educational but feels like play. Parents love it too."},
+  {name:"Fancy Tea Sampler", price:29, vibe:"cozy", interest:"food", who:["mom","friend","coworker"], store:"David's Tea", area:"Downtown / Plateau", emoji:"🍵", desc:"Six holiday teas in a tin. Smells like Christmas.", why:"Cozy, pretty, and easy to gift. Under $30."},
+  {name:"Ice Skating for Two (Atwater)", price:30, vibe:"experience", interest:"outdoors", who:["partner","friend","sibling"], store:"Atwater Market rink", area:"Atwater", emoji:"⛸️", desc:"Skate rental + hot chocolate for two. Classic Montréal date.", why:"Experience > stuff. Romantic and very local."},
+  {name:"Vinyl Record from a Montréal Band", price:35, vibe:"luxe", interest:"books", who:["partner","friend","sibling"], store:"Phono 24 / Beatnik", area:"Mile End", emoji:"🎧", desc:"New release from a local artist on vinyl. Cool and collectible.", why:"Music lovers remember this. Supports local artists."},
+  {name:"Gourmet Chocolate Box", price:44, vibe:"luxe", interest:"food", who:["mom","partner","friend"], store:"Julie S. Chocolatier", area:"Plateau", emoji:"🍫", desc:"Handmade chocolates with Québec flavours. Beautiful box.", why:"Feels luxe, tastes amazing, zero sizing issues."},
+  {name:"Yoga Mat + Strap", price:52, vibe:"practical", interest:"selfcare", who:["partner","friend","sibling"], store:"Decathlon", area:"Downtown", emoji:"🧘", desc:"Non-slip mat for home yoga. Great for New Year's resolutions.", why:"Practical + wellness. Perfect January gift."},
+  {name:"Mini Plant + Pot", price:26, vibe:"cozy", interest:"any", who:["mom","friend","coworker"], store:"Fleuriste Atwater", area:"Atwater", emoji:"🪴", desc:"Easy-care plant in a cute ceramic pot. Brightens any desk.", why:"Alive, low-maintenance, and looks great on a windowsill."},
+  {name:"Phone Charger + Power Bank", price:40, vibe:"practical", interest:"tech", who:["partner","friend","sibling","coworker"], store:"Best Buy", area:"Downtown", emoji:"🔋", desc:"Fast charger + 10,000mAh power bank. Winter essential.", why:"Everyone needs this in winter. Practical and appreciated."},
+  {name:"Holiday Market Tour Voucher", price:50, vibe:"experience", interest:"food", who:["mom","partner","friend"], store:"Guidatour / local guides", area:"Old Montréal", emoji:"🎄", desc:"2-hour guided tour of Christmas markets with tastings.", why:"You give them a story to tell. Very memorable."},
+  {name:"Cozy Blanket (Sherpa)", price:46, vibe:"cozy", interest:"selfcare", who:["mom","partner","friend","sibling"], store:"Simons / Winners", area:"Downtown", emoji:"🛋️", desc:"Ultra-soft throw blanket. Instant cozy.", why:"Everyone wants one, no one buys it for themselves."},
+  {name:"Puzzle: Montréal Skyline (1000pc)", price:28, vibe:"cozy", interest:"books", who:["mom","friend","sibling","kid"], store:"Indigo", area:"Downtown", emoji:"🧩", desc:"1000-piece puzzle of the Montréal skyline at night.", why:"Cozy winter activity. Great for families."},
+];
+
+function pickGifts(who, budget, vibe, interest) {
+  let pool = GIFTS.filter(g => g.price <= budget);
+  if (pool.length < 3) pool = GIFTS.slice();
+  const scored = pool.map(g => {
+    let s = 0;
+    if (who === 'any' || g.who.includes(who)) s += 3;
+    if (vibe === 'any' || g.vibe === vibe) s += 3;
+    if (interest === 'any' || g.interest === interest || g.interest === 'any') s += 2;
+    if (g.price <= budget) s += 1;
+    s += Math.random() * 2;
+    return { g, s };
+  }).sort((a,b) => b.s - a.s);
+  // pick top 3 with variety
+  const picks = [];
+  const usedVibes = new Set();
+  for (const item of scored) {
+    if (picks.length >= 3) break;
+    if (picks.length < 2 && usedVibes.has(item.g.vibe) && scored.length > 5) continue;
+    picks.push(item.g);
+    usedVibes.add(item.g.vibe);
+  }
+  while (picks.length < 3) picks.push(scored[picks.length].g);
+  return picks;
+}
+
+document.getElementById('form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btn');
+  btn.disabled = true;
+  btn.textContent = 'Finding your gifts...';
+  const who = document.getElementById('who').value;
+  const budget = parseInt(document.getElementById('budget').value);
+  const vibe = document.getElementById('vibe').value;
+  const interest = document.getElementById('interest').value;
+  setTimeout(() => {
+    const picks = pickGifts(who, budget, vibe, interest);
+    const grid = document.getElementById('giftGrid');
+    grid.innerHTML = picks.map(g => `
+      <div class="gift">
+        <div class="emoji">${g.emoji}</div>
+        <h3>${g.name}</h3>
+        <div class="price">~$${g.price} CAD</div>
+        <p>${g.desc}</p>
+        <div class="store">📍 ${g.store} <span>· ${g.area}</span></div>
+        <div class="why">💡 ${g.why}</div>
+      </div>
+    `).join('');
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('results').scrollIntoView({behavior:'smooth'});
+    btn.disabled = false;
+    btn.textContent = 'Find my 3 gifts →';
+  }, 600);
+});
+</script>
+</body>
+</html>
